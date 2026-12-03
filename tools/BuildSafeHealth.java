@@ -180,14 +180,14 @@ public class BuildSafeHealth implements Opcodes {
         if (name.equals("assets/healthindicators/lang/en_us.json")) return addModeKeyLabel(bytes);
         if (name.equals("fabric.mod.json")) {
             String old = new String(bytes, StandardCharsets.UTF_8);
-            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.8\"")
+            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.9\"")
                 .replace("\"healthindicators.mixins.json\"", "\"healthindicators.mixins.json\", \"" + EXTRA_MIXINS + "\"")
                 .replace("Displays a health bar above mobs and players", "Displays health above eligible visible players, horses and camels")
                 .replace("\"depends\": {", "\"jars\": [{\"file\": \"" + YACL_JAR + "\"},{\"file\": \"" + FABRIC_API_JAR + "\"}],\n  \"depends\": {")
                 .replace("\"minecraft\": \">=1.20.1\"", "\"minecraft\": \"1.20.1\",\n    \"yet_another_config_lib_v3\": \">=3.6.6\"")
                 .replace("\"MIT\"", "\"LicenseRef-HealthIndicators-Visibility\"")
                 .replace("\"name\": \"Health Indicators\"", "\"name\": \"체력바 모드\"");
-            if (!next.contains(EXTRA_MIXINS) || !next.contains(YACL_JAR) || !next.contains(FABRIC_API_JAR) || !next.contains("2.5.7+visibility.8"))
+            if (!next.contains(EXTRA_MIXINS) || !next.contains(YACL_JAR) || !next.contains(FABRIC_API_JAR) || !next.contains("2.5.7+visibility.9"))
                 throw new IllegalArgumentException("Unexpected mod metadata");
             return next.getBytes(StandardCharsets.UTF_8);
         }

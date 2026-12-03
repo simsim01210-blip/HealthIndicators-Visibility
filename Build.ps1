@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if (!$BaseJar) { $BaseJar = Join-Path $root 'HealthIndicators-2.5.7-1.20.1-players-only-clearance2.jar' }
-if (!$OutputJar) { $OutputJar = Join-Path $root 'HealthIndicators-2.5.7-1.20.1-visibility.8.jar' }
+if (!$OutputJar) { $OutputJar = Join-Path $root 'HealthIndicators-2.5.7-1.20.1-visibility.9.jar' }
 if (!$Profile) { $Profile = Join-Path $env:APPDATA 'ModrinthApp/profiles/1.20.1' }
 if (!$OriginalJar -and (Get-FileHash -LiteralPath $BaseJar).Hash -ne '8D9CD9F61A233ED107F33A4BA258A013CC25BBCA5E426A082917CCE6305D9A6F') {
     throw 'The patch requires the 1.20.1 clearance2 base JAR.'
