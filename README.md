@@ -1,12 +1,12 @@
 # 체력바 모드
 
-Minecraft Java **1.20.1 Fabric** 클라이언트용 모드입니다. 플레이어의 이름표 위에 하트 또는 숫자로 체력을 표시하고, 말과 낙타의 체력도 연두색으로 표시합니다. AdyTech99의 [Health Indicators 2.5.7](https://modrinth.com/mod/health-indicators/version/2.5.7)을 바탕으로 만든 수정본입니다.
+Minecraft Java **1.20.1~1.20.4 Fabric** 클라이언트용 모드입니다. 플레이어의 이름표 위에 하트 또는 숫자로 체력을 표시하고, 말과 낙타의 체력도 연두색으로 표시합니다. AdyTech99의 [Health Indicators 2.5.7](https://modrinth.com/mod/health-indicators/version/2.5.7)을 바탕으로 만든 수정본입니다.
 
 ## 설치
 
-1. Modrinth App에서 **Minecraft 1.20.1 · Fabric** 프로필을 엽니다. Fabric Loader **0.16.10 이상**이 필요합니다. 호환성 개선판은 Fabric Loader **0.20.1**과 Java 17로 검증했습니다.
-2. Fabric API와 YACL은 이 JAR에 포함되어 있습니다. 루나 클라이언트에서 사용할 경우 1.20.1의 Fabric 애드온을 선택하세요.
-3. **[최신 릴리스](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/latest)**의 Assets에서 체력바 JAR을 내려받아 프로필의 `mods` 폴더에 넣고 실행합니다.
+1. **Minecraft 1.20.1, 1.20.2, 1.20.3, 1.20.4** 중 사용하는 버전의 Fabric 프로필을 엽니다. Fabric Loader **0.16.10 이상**이 필요합니다.
+2. **[최신 릴리스](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/latest)**의 Assets에서 게임 버전과 일치하는 JAR 하나를 내려받아 프로필의 `mods` 폴더에 넣고 실행합니다. Fabric API와 YACL이 각 JAR에 포함되어 있습니다.
+3. Lunar Client에서는 **Fabric** 프로필의 Mods에 JAR을 추가합니다. Lunar Client **1.20.1 Fabric**과 일반 Fabric 네 버전에서 하트 표시를 확인했습니다.
 
 기존 Health Indicators가 설치돼 있다면 게임을 종료하고 기존 JAR을 교체하세요. **Health Indicators JAR은 하나만** 넣으면 됩니다.
 
@@ -37,6 +37,18 @@ Minecraft 1.20.1 로컬 환경에서 이름표 취소, 화면 경계, 실명·�
 
 ```powershell
 ./Build.ps1 -OriginalJar "C:/path/to/HealthIndicators-2.5.7-1.20.1.jar"
+```
+
+1.20.2부터 1.20.4까지는 버전별 intermediary 클라이언트 JAR을 `client-intermediary.jar`로 준비하고, 아래 라이브러리 두 개와 같은 폴더에 넣습니다. `-MinecraftVersion`과 `-VersionFiles`를 지정하면 해당 버전 전용 JAR이 만들어집니다.
+
+| Minecraft | Fabric API | YACL |
+| --- | --- | --- |
+| 1.20.2 | 0.91.6+1.20.2 | 3.3.0-beta.1+1.20.2 |
+| 1.20.3 | 0.91.1+1.20.3 | 3.3.2+1.20.4 |
+| 1.20.4 | 0.97.3+1.20.4 | 3.6.6+1.20.4-fabric |
+
+```powershell
+./Build.ps1 -OriginalJar "C:/path/to/HealthIndicators-2.5.7-1.20.1.jar" -MinecraftVersion 1.20.4 -VersionFiles "C:/path/to/1.20.4"
 ```
 
 ## 라이선스

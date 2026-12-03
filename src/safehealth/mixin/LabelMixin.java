@@ -17,6 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import safehealth.HealthDraw;
+import safehealth.LunarNameRender;
 import safehealth.MountedHealth;
 
 
@@ -34,9 +35,8 @@ abstract class LabelMixin {
         safehealth$drawnName = null;
     }
 
-    // Record the opaque foreground glyph pass, after the wrapped call returns.
-    // A cancelled label or a skipped draw leaves the recorded name empty.
-    @WrapOperation(method = LABEL, require = 0, at = @At(value = "INVOKE", ordinal = 1,
+    // Match the actual foreground pass even when another renderer changes the draw order.
+    @WrapOperation(method = LABEL, require = 0, at = @At(value = "INVOKE",
             target = "Lnet/minecraft/class_327;method_30882(Lnet/minecraft/class_2561;FFIZLorg/joml/Matrix4f;Lnet/minecraft/class_4597;Lnet/minecraft/class_327$class_6415;II)I"))
     private int safehealth$recordName(class_327 renderer, class_2561 text, float x, float y,
                                       int color, boolean shadow, Matrix4f position, class_4597 consumers,
@@ -44,9 +44,10 @@ abstract class LabelMixin {
                                       Operation<Integer> next) {
         class_1297 entity = safehealth$currentLabelEntity;
         int end = next.call(renderer, text, x, y, color, shadow, position, consumers, layer, background, light);
-        if (entity instanceof class_1657 && entity == safehealth$currentLabelEntity
+        if (entity instanceof class_1657 player && entity == safehealth$currentLabelEntity
                 && end > 0 && (color >>> 24) == 255
-                && layer == class_327.class_6415.field_33993 && !text.getString().isBlank()) {
+                && layer == class_327.class_6415.field_33993 && !text.getString().isBlank()
+                && text.equals(player.method_5476())) {
             safehealth$drawnName = text;
         }
         return end;
@@ -66,6 +67,7 @@ abstract class LabelMixin {
         class_310 client = class_310.method_1551();
         if (client == null || client.field_1724 == null) return;
         float tickDelta = client.method_1488();
+        LunarNameRender.vanillaNameDrawn(player);
         health.safehealth$draw(player, 0, tickDelta, matrices, consumers, light);
         MountedHealth.drawAbove(player, tickDelta, client, matrices, consumers, light);
     }

@@ -92,7 +92,7 @@ public final class Geometry {
         double labelY = target.method_23318() + dy + target.method_51152();
         var baseLabel = mountAnchor == null ? new class_243(x, labelY, z) : mountAnchor;
         boolean hasScore = target instanceof net.minecraft.class_1657 && cameraEye.method_1025(new class_243(target.method_23317(), target.method_23318(), target.method_23321())) < 100.0 &&
-                world.method_8428().method_1189(2) != null;
+                MinecraftCompat.hasBelowNameScore(world.method_8428());
         var nameLabel = hasScore ? new class_243(x, labelY + SCORE_LINE_HEIGHT, z) : baseLabel;
 
         refreshDisplays(world, delta, client, cameraEye);
@@ -233,7 +233,7 @@ public final class Geometry {
                     (float)((i & 2) == 0 ? local.field_1322 : local.field_1325),
                     (float)((i & 4) == 0 ? local.field_1321 : local.field_1324));
             transform.transformPosition(corner);
-            if (fixed) display.method_48863().transform(corner);
+            if (fixed) MinecraftCompat.rotateFixedDisplay(display, delta, corner);
             if (!corner.isFinite()) return null;
             lowX = Math.min(lowX, corner.x); highX = Math.max(highX, corner.x);
             lowY = Math.min(lowY, corner.y); highY = Math.max(highY, corner.y);

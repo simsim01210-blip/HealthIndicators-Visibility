@@ -26,8 +26,7 @@ public class BuildSafeHealth implements Opcodes {
     static final String BUFFERS = "Lnet/minecraft/class_4597;";
     static final String ICONS = "assets/healthindicators/textures/gui/icons.png";
     static final String MOUNT_ICONS = "assets/healthindicators/textures/gui/mount_icons.png";
-    static final String YACL_JAR = "META-INF/jars/yet_another_config_lib_v3-3.6.6+1.20.1-fabric.jar";
-    static final String FABRIC_API_JAR = "META-INF/jars/fabric-api-0.92.12+1.20.1.jar";
+    private record Target(String minecraft, String yaclId, String yaclVersion, String yaclJar, String fabricJar) {}
     static final String EXTRA_MIXINS = "safehealth.mixins.json";
 
     static AbstractInsnNode first(MethodNode method, Predicate<AbstractInsnNode> match) {
@@ -56,6 +55,11 @@ public class BuildSafeHealth implements Opcodes {
     static void patchRenderer(ClassNode clazz) {
         clazz.interfaces.add("safehealth/HealthDraw");
         if (clazz.signature != null) clazz.signature += "Lsafehealth/HealthDraw;";
+        var initializer = clazz.methods.stream().filter(m -> m.name.equals("<clinit>")).findFirst().orElseThrow();
+        var iconsPath = (LdcInsnNode) first(initializer, n -> n instanceof LdcInsnNode literal
+                && "textures/gui/icons.png".equals(literal.cst));
+        // The mod already ships an atlas with the coordinates the renderer expects.
+        iconsPath.cst = "healthindicators:textures/gui/icons.png";
         var render = clazz.methods.stream().filter(m -> m.name.equals("render")).findFirst().orElseThrow();
         if (render.visibleAnnotations == null ||
             !render.visibleAnnotations.removeIf(a -> a.desc.equals("Lorg/spongepowered/asm/mixin/injection/Inject;")))
@@ -176,7 +180,7 @@ public class BuildSafeHealth implements Opcodes {
                 .getBytes(StandardCharsets.UTF_8);
     }
 
-    static byte[] patch(String name, byte[] bytes) {
+    static byte[] patch(String name, byte[] bytes, Target target) {
         if (name.equals("healthindicators.mixins.json")) {
             String config = new String(bytes, StandardCharsets.UTF_8);
             return config.replace("\"required\": true", "\"required\": false")
@@ -185,15 +189,16 @@ public class BuildSafeHealth implements Opcodes {
         if (name.equals("assets/healthindicators/lang/en_us.json")) return addModeKeyLabel(bytes);
         if (name.equals("fabric.mod.json")) {
             String old = new String(bytes, StandardCharsets.UTF_8);
-            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.10\"")
+            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.12\"")
                 .replace("\"healthindicators.mixins.json\"", "\"healthindicators.mixins.json\", \"" + EXTRA_MIXINS + "\"")
                 .replace("Displays a health bar above mobs and players", "Displays health above eligible visible players, horses and camels")
                 .replace("\"fabricloader\": \">=0.15.9\"", "\"fabricloader\": \">=0.16.10\"")
-                .replace("\"depends\": {", "\"jars\": [{\"file\": \"" + YACL_JAR + "\"},{\"file\": \"" + FABRIC_API_JAR + "\"}],\n  \"depends\": {")
-                .replace("\"minecraft\": \">=1.20.1\"", "\"minecraft\": \"1.20.1\",\n    \"yet_another_config_lib_v3\": \">=3.6.6\"")
+                .replace("\"depends\": {", "\"jars\": [{\"file\": \"" + target.yaclJar() + "\"},{\"file\": \"" + target.fabricJar() + "\"}],\n  \"depends\": {")
+                .replace("\"minecraft\": \">=1.20.1\"", "\"minecraft\": \"" + target.minecraft() + "\",\n    \""
+                        + target.yaclId() + "\": \">=" + target.yaclVersion().split("\\+")[0] + "\"")
                 .replace("\"MIT\"", "\"LicenseRef-HealthIndicators-Visibility\"")
                 .replace("\"name\": \"Health Indicators\"", "\"name\": \"체력바 모드\"");
-            if (!next.contains(EXTRA_MIXINS) || !next.contains(YACL_JAR) || !next.contains(FABRIC_API_JAR) || !next.contains("2.5.7+visibility.10"))
+            if (!next.contains(EXTRA_MIXINS) || !next.contains(target.yaclJar()) || !next.contains(target.fabricJar()) || !next.contains("2.5.7+visibility.12"))
                 throw new IllegalArgumentException("Unexpected mod metadata");
             return next.getBytes(StandardCharsets.UTF_8);
         }
@@ -241,28 +246,53 @@ public class BuildSafeHealth implements Opcodes {
         output.closeEntry();
     }
 
+    private static byte[] dependencyNotice(Path notice, Target target) throws IOException {
+        String contents = Files.readString(notice);
+        if (notice.getFileName().toString().equals("FABRIC-API-NOTICE.txt")) {
+            String version = target.fabricJar().substring("META-INF/jars/fabric-api-".length(), target.fabricJar().length() - 4);
+            return contents.replace("0.92.12+1.20.1", version)
+                    .replace("/version/rvI2dfzR", "/version/" + version.replace("+", "%2B"))
+                    .getBytes(StandardCharsets.UTF_8);
+        }
+        if (notice.getFileName().toString().equals("YACL-NOTICE.txt")) {
+            String sourceRef = switch (target.yaclVersion()) {
+                case "3.3.0-beta.1+1.20.2" -> "62820fc8116f19c2be3e73d0ab90b1078eafdb2b";
+                case "3.3.2+1.20.4" -> "03a48a84741ff663b1afbfe26e826831a13dd303";
+                case "3.6.6+1.20.1-fabric", "3.6.6+1.20.4-fabric" -> "ae66e4c77c13e4e153da5afb9271ed59a359589e";
+                default -> throw new IllegalArgumentException("Missing YACL source reference for " + target.yaclVersion());
+            };
+            return contents.replace("3.6.6+1.20.1-fabric", target.yaclVersion())
+                    .replace("/version/dvS5DjUA", "/version/" + target.yaclVersion().replace("+", "%2B"))
+                    .replace("ae66e4c77c13e4e153da5afb9271ed59a359589e", sourceRef)
+                    .getBytes(StandardCharsets.UTF_8);
+        }
+        return Files.readAllBytes(notice);
+    }
+
     public static void main(String[] args) throws IOException {
-        if (args.length != 7) throw new IllegalArgumentException("Expected original.jar, classes directory, output.jar, visibility license, YACL jar, third-party notices, Fabric API jar");
+        if (args.length != 10) throw new IllegalArgumentException("Expected original.jar, classes directory, output.jar, visibility license, YACL jar, third-party notices, Fabric API jar, Minecraft version, YACL id and YACL version");
         Path classes = Path.of(args[1]);
+        Target target = new Target(args[7], args[8], args[9], "META-INF/jars/" + Path.of(args[4]).getFileName(),
+                "META-INF/jars/" + Path.of(args[6]).getFileName());
         String mixins = """
             {"required":false,"minVersion":"0.8","package":"safehealth.mixin","compatibilityLevel":"JAVA_17",
-             "client":["LabelMixin","MountMixin"],"injectors":{"defaultRequire":0}}
+             "client":["LabelMixin","MountMixin","LunarLabelMixin","LunarGlyphMixin"],"injectors":{"defaultRequire":0}}
             """;
         try (var input = new ZipFile(args[0]); var out = new ZipOutputStream(Files.newOutputStream(Path.of(args[2])))) {
             for (var entry : Collections.list(input.entries())) {
                 try (var in = input.getInputStream(entry)) {
                     byte[] bytes = in.readAllBytes();
-                    put(out, entry.getName(), patch(entry.getName(), bytes));
+                    put(out, entry.getName(), patch(entry.getName(), bytes, target));
                     if (entry.getName().equals(ICONS)) put(out, MOUNT_ICONS, greenMountIcons(bytes));
                 }
             }
             put(out, EXTRA_MIXINS, mixins.getBytes(StandardCharsets.UTF_8));
             put(out, "LICENSE_Visibility", Files.readAllBytes(Path.of(args[3])));
-            put(out, YACL_JAR, Files.readAllBytes(Path.of(args[4])));
-            put(out, FABRIC_API_JAR, Files.readAllBytes(Path.of(args[6])));
+            put(out, target.yaclJar(), Files.readAllBytes(Path.of(args[4])));
+            put(out, target.fabricJar(), Files.readAllBytes(Path.of(args[6])));
             Path notices = Path.of(args[5]);
             for (String name : List.of("FABRIC-API-NOTICE.txt", "YACL-NOTICE.txt", "YACL-LGPL-3.0.txt", "YACL-GPL-3.0.txt"))
-                put(out, "META-INF/licenses/" + name, Files.readAllBytes(notices.resolve(name)));
+                put(out, "META-INF/licenses/" + name, dependencyNotice(notices.resolve(name), target));
             try (var files = Files.walk(classes.resolve("safehealth"))) {
                 for (var path : files.filter(p -> p.toString().endsWith(".class")).sorted().toList())
                     put(out, classes.relativize(path).toString().replace('\\', '/'), Files.readAllBytes(path));

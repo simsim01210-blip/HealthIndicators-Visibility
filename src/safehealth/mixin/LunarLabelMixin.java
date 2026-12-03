@@ -1,0 +1,33 @@
+package safehealth.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.class_2561;
+import net.minecraft.class_310;
+import net.minecraft.class_4587;
+import net.minecraft.class_4597;
+import net.minecraft.class_742;
+import org.spongepowered.asm.mixin.Mixin;
+import safehealth.HealthDraw;
+import safehealth.LunarNameRender;
+import safehealth.MountedHealth;
+
+@Mixin(targets = "net.minecraft.class_1007", remap = false)
+abstract class LunarLabelMixin {
+    @WrapMethod(method = "method_4213(Lnet/minecraft/class_742;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;I)V", require = 0)
+    private void safehealth$drawAfterLunarName(class_742 player, class_2561 label, class_4587 matrices,
+            class_4597 consumers, int light, Operation<Void> next) {
+        LunarNameRender.Scope scope = LunarNameRender.begin(player);
+        try {
+            next.call(player, label, matrices, consumers, light);
+        } finally {
+            LunarNameRender.end(scope);
+        }
+        if (!scope.needsIndicator() || !((Object) this instanceof HealthDraw health)) return;
+        class_310 client = class_310.method_1551();
+        if (client == null || client.field_1724 == null) return;
+        float delta = client.method_1488();
+        health.safehealth$draw(player, 0, delta, matrices, consumers, light);
+        MountedHealth.drawAbove(player, delta, client, matrices, consumers, light);
+    }
+}

@@ -10,6 +10,7 @@ import net.minecraft.class_1657;
 import net.minecraft.class_238;
 import net.minecraft.class_243;
 import net.minecraft.class_2561;
+import net.minecraft.class_270;
 import net.minecraft.class_310;
 import net.minecraft.class_4184;
 import net.minecraft.class_4587;
@@ -29,7 +30,31 @@ public final class SafeVisibility {
 
     public static boolean visible(class_1309 target, float tickDelta, class_310 client, class_4587 matrices) {
         return target instanceof class_1657 && ModConfig.HANDLER.instance().players
-                && visible(target, tickDelta, client, matrices, null, 0, false);
+                && visible(target, tickDelta, client, matrices, null, 0, false)
+                && teamShowsName(target, client.field_1724);
+    }
+
+    private static boolean teamShowsName(class_1309 target, class_746 viewer) {
+        var team = target.method_5781();
+        if (team == null) return true;
+        var policy = team.method_1201();
+        var viewerTeam = viewer.method_5781();
+        if (policy == class_270.class_272.field_1442) return true;
+        if (policy == class_270.class_272.field_1444) return viewerTeam == null || team.method_1206(viewerTeam);
+        if (policy == class_270.class_272.field_1446) return viewerTeam == null || !team.method_1206(viewerTeam);
+        return false;
+    }
+
+    static boolean labelOnScreen(Matrix4f position, float x, float y, float end) {
+        class_1041 window = class_310.method_1551().method_22683();
+        int width = window.method_4489();
+        int height = window.method_4506();
+        if (width < 3 || height < 3) return false;
+        RenderSystem.getProjectionMatrix().mul(RenderSystem.getModelViewMatrix(), clip).mul(position);
+        float xLimit = 1F - 2F / width;
+        float yLimit = 1F - 2F / height;
+        return inside(x - 1, y - 1, 0, xLimit, yLimit) && inside(end + 1, y - 1, 0, xLimit, yLimit)
+                && inside(x - 1, y + 10, 0, xLimit, yLimit) && inside(end + 1, y + 10, 0, xLimit, yLimit);
     }
 
     static boolean visibleMount(class_1309 target, float tickDelta, class_310 client, class_4587 matrices,
@@ -117,7 +142,7 @@ public final class SafeVisibility {
     }
 
     static float scoreboardLift(class_1657 player, double distanceSquared) {
-        return distanceSquared < 100 && player.method_7327().method_1189(2) != null
+        return distanceSquared < 100 && MinecraftCompat.hasBelowNameScore(player.method_7327())
                 ? 9F * 1.15F * LABEL_SCALE : 0;
     }
 
