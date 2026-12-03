@@ -27,6 +27,7 @@ public final class ModeControls {
     }
 
     public static void register() {
+        RiderHud.register();
         try {
             if (Files.exists(FILE)) stacked = !Files.readString(FILE).strip().equals("2");
         } catch (IOException error) {

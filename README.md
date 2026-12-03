@@ -5,8 +5,8 @@ Minecraft Java **1.20.1 Fabric** 클라이언트용 모드입니다. 플레이�
 ## 설치
 
 1. Modrinth App에서 **Minecraft 1.20.1 · Fabric** 프로필을 엽니다. Fabric Loader **0.19.3**과 Java 17로 검증했습니다.
-2. 프로필의 **콘텐츠 추가**에서 **Fabric API**와 **YetAnotherConfigLib (YACL)**의 1.20.1 Fabric 버전을 설치합니다. [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=1.20.1&l=fabric) · [YACL 3.6.6](https://modrinth.com/mod/yacl/version/3.6.6%2B1.20.1-fabric)
-3. **[수정본 JAR 다운로드](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/download/v2.5.7-visibility.6/HealthIndicators-2.5.7-1.20.1-visibility.6.jar)** → 프로필 **폴더 열기** → `mods` 폴더에 넣고 실행합니다.
+2. Fabric API와 YACL은 이 JAR에 포함되어 있습니다. 루나 클라이언트에서 사용할 경우 1.20.1의 Fabric 애드온을 선택하세요.
+3. **[수정본 JAR 다운로드](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/download/v2.5.7-visibility.8/HealthIndicators-2.5.7-1.20.1-visibility.8.jar)** → 프로필 **폴더 열기** → `mods` 폴더에 넣고 실행합니다.
 
 기존 Health Indicators가 설치돼 있다면 게임을 종료하고 기존 JAR을 교체하세요. **Health Indicators JAR은 하나만** 넣으면 됩니다.
 
@@ -15,7 +15,7 @@ Minecraft Java **1.20.1 Fabric** 클라이언트용 모드입니다. 플레이�
 - **←** · 전체 체력 표시를 켜거나 끕니다. 핫바 위에 연두색 켜짐 또는 빨간색 꺼짐이 표시됩니다.
 - **↑** · 모드 1과 모드 2를 전환합니다.
   - **모드 1** · 사람이 탄 말과 낙타만 표시하며, 탈것 체력이 탑승자의 체력바 위에 뜹니다.
-  - **모드 2** · 말과 낙타 바로 위에 표시하며, 사람이 타고 있지 않아도 보입니다.
+  - **모드 2** · 말과 낙타 바로 위에 표시하며, 사람이 타고 있지 않아도 보입니다. 내가 1인칭으로 타고 있으면 핫바 위에 내 체력과 탈것 체력이 숫자로 뜹니다.
 - 두 모드 모두 **탈것 체력은 연두색**입니다. 탈것 바로 위 1블록 공간이 막히면 숨깁니다.
 
 ## 체력 표시를 숨기는 조건
@@ -44,3 +44,5 @@ Minecraft 1.20.1 로컬 환경에서 이름표 취소, 화면 경계, 실명·�
 이번 수정분은 **비상업적 사용 및 수정 없는 비상업적 재배포**를 허용합니다. 재배포 시 원저작자 표기, 라이선스 고지, 이 저장소 링크를 함께 유지하세요. 상업적 이용과 편집·개조에는 별도 허가가 필요합니다. [수정분 이용 조건](./LICENSE)
 
 AdyTech99의 원본 코드와 자산에는 [원본 MIT 라이선스](./LICENSE-UPSTREAM-MIT)가 계속 적용됩니다.
+
+내장 라이브러리에는 각자의 라이선스가 적용됩니다. [YACL 안내와 소스](./third-party/YACL-NOTICE.txt) · [Fabric API 안내](./third-party/FABRIC-API-NOTICE.txt)

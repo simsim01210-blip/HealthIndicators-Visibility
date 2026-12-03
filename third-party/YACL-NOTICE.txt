@@ -1,0 +1,9 @@
+YetAnotherConfigLib (YACL) 3.6.6+1.20.1-fabric
+Author: isXander
+License: LGPL-3.0-or-later. The GPLv3 text is included because LGPLv3 incorporates it.
+Official distribution: https://modrinth.com/mod/yacl/version/dvS5DjUA
+Corresponding upstream source: https://github.com/isXander/YetAnotherConfigLib/tree/ae66e4c77c13e4e153da5afb9271ed59a359589e
+
+The library JAR is bundled unchanged and loaded as a separate Fabric mod.
+The Health Indicators Visibility license does not apply to this library.
+Fabric Loader also supports supplying a compatible external YACL version.

@@ -26,6 +26,8 @@ public class BuildSafeHealth implements Opcodes {
     static final String BUFFERS = "Lnet/minecraft/class_4597;";
     static final String ICONS = "assets/healthindicators/textures/gui/icons.png";
     static final String MOUNT_ICONS = "assets/healthindicators/textures/gui/mount_icons.png";
+    static final String YACL_JAR = "META-INF/jars/yet_another_config_lib_v3-3.6.6+1.20.1-fabric.jar";
+    static final String FABRIC_API_JAR = "META-INF/jars/fabric-api-0.92.12+1.20.1.jar";
     static final String EXTRA_MIXINS = "safehealth.mixins.json";
 
     static AbstractInsnNode first(MethodNode method, Predicate<AbstractInsnNode> match) {
@@ -145,6 +147,16 @@ public class BuildSafeHealth implements Opcodes {
                 new MethodInsnNode(INVOKESTATIC, "safehealth/ModeControls", "register", "()V", false));
 
         var tick = type.methods.stream().filter(m -> m.name.equals("lambda$onInitializeClient$0")).findFirst().orElseThrow();
+        var modMenu = (MethodInsnNode) first(tick, n -> n instanceof MethodInsnNode m
+                && m.owner.equals("com/terraformersmc/modmenu/ModMenu") && m.name.equals("getConfigScreen"));
+        var modId = modMenu.getPrevious().getPrevious().getPrevious();
+        if (!(modId instanceof LdcInsnNode literal) || !"healthindicators".equals(literal.cst))
+            throw new IllegalArgumentException("Unexpected config screen call");
+        tick.instructions.remove(modId);
+        modMenu.owner = BASE + "config/ModConfig";
+        modMenu.name = "createScreen";
+        modMenu.desc = "(Lnet/minecraft/class_437;)Lnet/minecraft/class_437;";
+
         var setter = first(tick, n -> n instanceof MethodInsnNode m && m.name.equals("setRenderingEnabled"));
         var oldNotice = first(tick, n -> n instanceof MethodInsnNode m && m.name.equals("sendMessage"));
         if (oldNotice.getNext().getOpcode() != GOTO) throw new IllegalArgumentException("Unexpected toggle loop");
@@ -168,12 +180,14 @@ public class BuildSafeHealth implements Opcodes {
         if (name.equals("assets/healthindicators/lang/en_us.json")) return addModeKeyLabel(bytes);
         if (name.equals("fabric.mod.json")) {
             String old = new String(bytes, StandardCharsets.UTF_8);
-            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.6\"")
+            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.8\"")
                 .replace("\"healthindicators.mixins.json\"", "\"healthindicators.mixins.json\", \"" + EXTRA_MIXINS + "\"")
                 .replace("Displays a health bar above mobs and players", "Displays health above eligible visible players, horses and camels")
+                .replace("\"depends\": {", "\"jars\": [{\"file\": \"" + YACL_JAR + "\"},{\"file\": \"" + FABRIC_API_JAR + "\"}],\n  \"depends\": {")
+                .replace("\"minecraft\": \">=1.20.1\"", "\"minecraft\": \"1.20.1\",\n    \"yet_another_config_lib_v3\": \">=3.6.6\"")
                 .replace("\"MIT\"", "\"LicenseRef-HealthIndicators-Visibility\"")
                 .replace("\"name\": \"Health Indicators\"", "\"name\": \"체력바 모드\"");
-            if (!next.contains(EXTRA_MIXINS) || !next.contains("2.5.7+visibility.6"))
+            if (!next.contains(EXTRA_MIXINS) || !next.contains(YACL_JAR) || !next.contains(FABRIC_API_JAR) || !next.contains("2.5.7+visibility.8"))
                 throw new IllegalArgumentException("Unexpected mod metadata");
             return next.getBytes(StandardCharsets.UTF_8);
         }
@@ -222,7 +236,7 @@ public class BuildSafeHealth implements Opcodes {
     }
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 4) throw new IllegalArgumentException("Expected original.jar, classes directory, output.jar, visibility license");
+        if (args.length != 7) throw new IllegalArgumentException("Expected original.jar, classes directory, output.jar, visibility license, YACL jar, third-party notices, Fabric API jar");
         Path classes = Path.of(args[1]);
         String mixins = """
             {"required":true,"minVersion":"0.8","package":"safehealth.mixin","compatibilityLevel":"JAVA_17",
@@ -238,6 +252,11 @@ public class BuildSafeHealth implements Opcodes {
             }
             put(out, EXTRA_MIXINS, mixins.getBytes(StandardCharsets.UTF_8));
             put(out, "LICENSE_Visibility", Files.readAllBytes(Path.of(args[3])));
+            put(out, YACL_JAR, Files.readAllBytes(Path.of(args[4])));
+            put(out, FABRIC_API_JAR, Files.readAllBytes(Path.of(args[6])));
+            Path notices = Path.of(args[5]);
+            for (String name : List.of("FABRIC-API-NOTICE.txt", "YACL-NOTICE.txt", "YACL-LGPL-3.0.txt", "YACL-GPL-3.0.txt"))
+                put(out, "META-INF/licenses/" + name, Files.readAllBytes(notices.resolve(name)));
             try (var files = Files.walk(classes.resolve("safehealth"))) {
                 for (var path : files.filter(p -> p.toString().endsWith(".class")).sorted().toList())
                     put(out, classes.relativize(path).toString().replace('\\', '/'), Files.readAllBytes(path));

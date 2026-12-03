@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 if (!$BaseJar) { $BaseJar = Join-Path $root 'HealthIndicators-2.5.7-1.20.1-players-only-clearance2.jar' }
-if (!$OutputJar) { $OutputJar = Join-Path $root 'HealthIndicators-2.5.7-1.20.1-visibility.jar' }
+if (!$OutputJar) { $OutputJar = Join-Path $root 'HealthIndicators-2.5.7-1.20.1-visibility.8.jar' }
 if (!$Profile) { $Profile = Join-Path $env:APPDATA 'ModrinthApp/profiles/1.20.1' }
 if (!$OriginalJar -and (Get-FileHash -LiteralPath $BaseJar).Hash -ne '8D9CD9F61A233ED107F33A4BA258A013CC25BBCA5E426A082917CCE6305D9A6F') {
     throw 'The patch requires the 1.20.1 clearance2 base JAR.'
@@ -48,8 +48,14 @@ $mc = Get-ChildItem -LiteralPath $mcCache -File -Recurse -Filter '*1.20.1+build.
 if (!$mc) { throw 'Required intermediary Minecraft 1.20.1 build.10 JAR is missing.' }
 $loader = $libs | Where-Object { $_ -like '*fabric-loader-0.20.1.jar' } | Select-Object -First 1
 $mods = Get-ChildItem -LiteralPath (Join-Path $Profile 'mods') -File
-$fabric = $mods | Where-Object Name -like 'fabric-api-*.jar' | Select-Object -First 1
-$yacl = $mods | Where-Object Name -match '(?i)yet.another.config.lib|yet_another_config_lib|yacl|yetanotherconfiglib' | Select-Object -First 1
+$fabric = $mods | Where-Object Name -eq 'fabric-api-0.92.12+1.20.1.jar' | Select-Object -First 1
+if (!$fabric -or (Get-FileHash -LiteralPath $fabric.FullName).Hash -ne '4197FF4FBDAC13CFFCCD267C1BC59E9FBABB2B5683A9D5F8023F4B5EA16A1C1E') {
+    throw 'The original Fabric API 0.92.12 for Minecraft 1.20.1 is required for the build.'
+}
+$yacl = $mods | Where-Object Name -eq 'yet_another_config_lib_v3-3.6.6+1.20.1-fabric.jar' | Select-Object -First 1
+if (!$yacl -or (Get-FileHash -LiteralPath $yacl.FullName).Hash -ne '7A2389CA436EA8F7ABEE787D6373F9526DEECE5D06785F3623B7FE89BD9B31AC') {
+    throw 'The original 1.20.1 Fabric YACL 3.6.6 JAR is required for the build.'
+}
 $extras = @(Extract-Jars $loader $work 'META-INF/jars/mixinextras-*.jar')
 $api = @(Extract-Jars $fabric.FullName $work 'META-INF/jars/*.jar')
 $asm = @(Get-ChildItem -LiteralPath (Join-Path $env:USERPROFILE '.gradle/caches/modules-2/files-2.1/org.ow2.asm') -Recurse -File -Filter '*-9.8.jar' | ForEach-Object FullName)
@@ -73,7 +79,7 @@ if ($LASTEXITCODE) { throw 'Mod compilation failed' }
 javac --release 17 -encoding UTF-8 -cp ($asm -join ';') -d $toolsDir $toolFiles
 if ($LASTEXITCODE) { throw 'Build tool compilation failed' }
 $staged = Join-Path $work 'candidate.jar'
-java -cp ((@($toolsDir) + $asm + $libs) -join ';') BuildSafeHealth $BaseJar $classes $staged (Join-Path $root 'LICENSE')
+java -cp ((@($toolsDir) + $asm + $libs) -join ';') BuildSafeHealth $BaseJar $classes $staged (Join-Path $root 'LICENSE') $yacl.FullName (Join-Path $root 'third-party') $fabric.FullName
 if ($LASTEXITCODE -or !(Test-Path -LiteralPath $staged)) { throw 'Packaging failed' }
 Copy-Item -LiteralPath $staged -Destination $OutputJar -Force
 Get-FileHash -LiteralPath $OutputJar

@@ -1,0 +1,8 @@
+Fabric API 0.92.12+1.20.1
+Copyright FabricMC contributors
+License: Apache-2.0. The license text is inside the original nested Fabric API JAR.
+Official distribution: https://modrinth.com/mod/fabric-api/version/rvI2dfzR
+Upstream source: https://github.com/FabricMC/fabric
+
+The library JAR is bundled unchanged and loaded as a separate Fabric mod.
+The Health Indicators Visibility license does not apply to this library.
