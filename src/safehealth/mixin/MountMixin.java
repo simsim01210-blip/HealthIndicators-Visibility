@@ -16,7 +16,7 @@ import safehealth.MountedHealth;
 @Mixin(targets = "net.minecraft.class_922", remap = false)
 abstract class MountMixin {
     @Inject(method = "method_4054(Lnet/minecraft/class_1309;FFLnet/minecraft/class_4587;Lnet/minecraft/class_4597;I)V",
-            at = @At("TAIL"))
+            at = @At("TAIL"), require = 0)
     private void safehealth$afterMount(class_1309 mount, float yaw, float delta, class_4587 matrices,
                                      class_4597 consumers, int light, CallbackInfo ci) {
         if (!ModeControls.isStacked() && IndicatorPlacement.isMount(mount)

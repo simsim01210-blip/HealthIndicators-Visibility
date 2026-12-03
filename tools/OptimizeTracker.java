@@ -17,21 +17,24 @@ final class OptimizeTracker {
         }
         if (changed != 1) throw new IllegalStateException("Expected one entity loop in tick");
 
-        // The original trim loop scanned every entity for each tracked UUID.
-        // Use the engine's live UUID index; unloading or changing worlds needs no cache flush.
+        // Index only the player's list for each cleanup pass. No renderer or world accessor mixin is needed.
+        MethodNode trim = method(tracker, "trimEntities");
+        InsnList startIndex = new InsnList();
+        startIndex.add(new VarInsnNode(ALOAD, 0));
+        startIndex.add(new MethodInsnNode(INVOKESTATIC, "safehealth/PlayerIndex", "start", "(Lnet/minecraft/class_638;)V", false));
+        trim.instructions.insert(startIndex);
+        for (AbstractInsnNode node : trim.instructions.toArray())
+            if (node.getOpcode() == RETURN)
+                trim.instructions.insertBefore(node, new MethodInsnNode(INVOKESTATIC, "safehealth/PlayerIndex", "clear", "()V", false));
+
         MethodNode lookup = method(tracker, "getEntityFromUUID");
         lookup.instructions.clear();
         lookup.tryCatchBlocks.clear();
         if (lookup.localVariables != null) lookup.localVariables.clear();
         InsnList body = lookup.instructions;
-        body.add(new VarInsnNode(ALOAD, 1));
-        body.add(new TypeInsnNode(CHECKCAST, "safehealth/mixin/ClientWorldLookup"));
-        body.add(new MethodInsnNode(INVOKEINTERFACE, "safehealth/mixin/ClientWorldLookup",
-                "healthIndicators$getEntityLookup", "()Lnet/minecraft/class_5577;", true));
         body.add(new VarInsnNode(ALOAD, 0));
-        body.add(new MethodInsnNode(INVOKEINTERFACE, "net/minecraft/class_5577", "method_31808",
-                "(Ljava/util/UUID;)Lnet/minecraft/class_5568;", true));
-        body.add(new TypeInsnNode(CHECKCAST, "net/minecraft/class_1297"));
+        body.add(new MethodInsnNode(INVOKESTATIC, "safehealth/PlayerIndex", "find",
+                "(Ljava/util/UUID;)Lnet/minecraft/class_1297;", false));
         body.add(new InsnNode(ARETURN));
     }
 

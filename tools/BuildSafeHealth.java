@@ -177,17 +177,23 @@ public class BuildSafeHealth implements Opcodes {
     }
 
     static byte[] patch(String name, byte[] bytes) {
+        if (name.equals("healthindicators.mixins.json")) {
+            String config = new String(bytes, StandardCharsets.UTF_8);
+            return config.replace("\"required\": true", "\"required\": false")
+                    .replace("\"defaultRequire\": 1", "\"defaultRequire\": 0").getBytes(StandardCharsets.UTF_8);
+        }
         if (name.equals("assets/healthindicators/lang/en_us.json")) return addModeKeyLabel(bytes);
         if (name.equals("fabric.mod.json")) {
             String old = new String(bytes, StandardCharsets.UTF_8);
-            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.9\"")
+            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.10\"")
                 .replace("\"healthindicators.mixins.json\"", "\"healthindicators.mixins.json\", \"" + EXTRA_MIXINS + "\"")
                 .replace("Displays a health bar above mobs and players", "Displays health above eligible visible players, horses and camels")
+                .replace("\"fabricloader\": \">=0.15.9\"", "\"fabricloader\": \">=0.16.10\"")
                 .replace("\"depends\": {", "\"jars\": [{\"file\": \"" + YACL_JAR + "\"},{\"file\": \"" + FABRIC_API_JAR + "\"}],\n  \"depends\": {")
                 .replace("\"minecraft\": \">=1.20.1\"", "\"minecraft\": \"1.20.1\",\n    \"yet_another_config_lib_v3\": \">=3.6.6\"")
                 .replace("\"MIT\"", "\"LicenseRef-HealthIndicators-Visibility\"")
                 .replace("\"name\": \"Health Indicators\"", "\"name\": \"체력바 모드\"");
-            if (!next.contains(EXTRA_MIXINS) || !next.contains(YACL_JAR) || !next.contains(FABRIC_API_JAR) || !next.contains("2.5.7+visibility.9"))
+            if (!next.contains(EXTRA_MIXINS) || !next.contains(YACL_JAR) || !next.contains(FABRIC_API_JAR) || !next.contains("2.5.7+visibility.10"))
                 throw new IllegalArgumentException("Unexpected mod metadata");
             return next.getBytes(StandardCharsets.UTF_8);
         }
@@ -239,8 +245,8 @@ public class BuildSafeHealth implements Opcodes {
         if (args.length != 7) throw new IllegalArgumentException("Expected original.jar, classes directory, output.jar, visibility license, YACL jar, third-party notices, Fabric API jar");
         Path classes = Path.of(args[1]);
         String mixins = """
-            {"required":true,"minVersion":"0.8","package":"safehealth.mixin","compatibilityLevel":"JAVA_17",
-             "client":["LabelMixin","MountMixin","ClientWorldLookup"],"injectors":{"defaultRequire":1}}
+            {"required":false,"minVersion":"0.8","package":"safehealth.mixin","compatibilityLevel":"JAVA_17",
+             "client":["LabelMixin","MountMixin"],"injectors":{"defaultRequire":0}}
             """;
         try (var input = new ZipFile(args[0]); var out = new ZipOutputStream(Files.newOutputStream(Path.of(args[2])))) {
             for (var entry : Collections.list(input.entries())) {

@@ -4,9 +4,9 @@ Minecraft Java **1.20.1 Fabric** 클라이언트용 모드입니다. 플레이�
 
 ## 설치
 
-1. Modrinth App에서 **Minecraft 1.20.1 · Fabric** 프로필을 엽니다. Fabric Loader **0.19.3**과 Java 17로 검증했습니다.
+1. Modrinth App에서 **Minecraft 1.20.1 · Fabric** 프로필을 엽니다. Fabric Loader **0.16.10 이상**이 필요합니다. 호환성 개선판은 Fabric Loader **0.20.1**과 Java 17로 검증했습니다.
 2. Fabric API와 YACL은 이 JAR에 포함되어 있습니다. 루나 클라이언트에서 사용할 경우 1.20.1의 Fabric 애드온을 선택하세요.
-3. **[수정본 JAR 다운로드](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/download/v2.5.7-visibility.9/HealthIndicators-2.5.7-1.20.1-visibility.9.jar)** → 프로필 **폴더 열기** → `mods` 폴더에 넣고 실행합니다.
+3. **[최신 릴리스](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/latest)**의 Assets에서 체력바 JAR을 내려받아 프로필의 `mods` 폴더에 넣고 실행합니다.
 
 기존 Health Indicators가 설치돼 있다면 게임을 종료하고 기존 JAR을 교체하세요. **Health Indicators JAR은 하나만** 넣으면 됩니다.
 
