@@ -141,7 +141,7 @@ public final class SafeVisibility {
                 && inside(left, bottom, 0, xLimit, yLimit) && inside(right, bottom, 0, xLimit, yLimit);
     }
 
-    static float scoreboardLift(class_1657 player, double distanceSquared) {
+    public static float scoreboardLift(class_1657 player, double distanceSquared) {
         return distanceSquared < 100 && MinecraftCompat.hasBelowNameScore(player.method_7327())
                 ? 9F * 1.15F * LABEL_SCALE : 0;
     }

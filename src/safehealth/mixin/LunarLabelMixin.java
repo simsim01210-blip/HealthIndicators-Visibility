@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import safehealth.HealthDraw;
 import safehealth.LunarNameRender;
 import safehealth.MountedHealth;
+import safehealth.SafeVisibility;
 
 @Mixin(targets = "net.minecraft.class_1007", remap = false)
 abstract class LunarLabelMixin {
@@ -46,7 +47,18 @@ abstract class LunarLabelMixin {
         class_310 client = class_310.method_1551();
         if (client == null || client.field_1724 == null) return;
         float delta = client.method_1488();
-        health.safehealth$draw(player, 0, delta, matrices, consumers, light);
-        MountedHealth.drawAbove(player, delta, client, matrices, consumers, light);
+        // Custom nameplates finish after the player's score translation has been popped.
+        // Vanilla draws inside that translation and never reaches this fallback.
+        float lift = SafeVisibility.scoreboardLift(player, client.method_1561().method_23168(player));
+        if (lift != 0) {
+            matrices.method_22903();
+            matrices.method_22904(0, lift, 0);
+        }
+        try {
+            health.safehealth$draw(player, 0, delta, matrices, consumers, light);
+            MountedHealth.drawAbove(player, delta, client, matrices, consumers, light);
+        } finally {
+            if (lift != 0) matrices.method_22909();
+        }
     }
 }
