@@ -6,7 +6,7 @@ Minecraft Java **1.20.1~1.20.4 Fabric** 클라이언트용 모드입니다. 플�
 
 1. **Minecraft 1.20.1, 1.20.2, 1.20.3, 1.20.4** 중 사용하는 버전의 Fabric 프로필을 엽니다. Fabric Loader **0.16.10 이상**이 필요합니다.
 2. **[최신 릴리스](https://github.com/simsim01210-blip/HealthIndicators-Visibility/releases/latest)**의 Assets에서 게임 버전과 일치하는 JAR 하나를 내려받아 프로필의 `mods` 폴더에 넣고 실행합니다. Fabric API와 YACL이 각 JAR에 포함되어 있습니다.
-3. Lunar Client에서는 **Fabric** 프로필의 Mods에 JAR을 추가합니다. Lunar Client **1.20.1 Fabric**과 일반 Fabric 네 버전에서 하트 표시를 확인했습니다.
+3. Dawn과 Lunar Client에서는 사용하는 **Fabric** 프로필의 Mods에 JAR을 추가합니다. 이번 버전은 두 클라이언트의 **1.20.1** 로컬 서버에서 플레이어와 탈것 체력 표시를 확인했습니다. 1.20.2~1.20.4는 빌드와 파일 구성을 확인했습니다.
 
 기존 Health Indicators가 설치돼 있다면 게임을 종료하고 기존 JAR을 교체하세요. **Health Indicators JAR은 하나만** 넣으면 됩니다.
 

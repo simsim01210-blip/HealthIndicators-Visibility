@@ -17,12 +17,31 @@ abstract class LunarLabelMixin {
     @WrapMethod(method = "method_4213(Lnet/minecraft/class_742;Lnet/minecraft/class_2561;Lnet/minecraft/class_4587;Lnet/minecraft/class_4597;I)V", require = 0)
     private void safehealth$drawAfterLunarName(class_742 player, class_2561 label, class_4587 matrices,
             class_4597 consumers, int light, Operation<Void> next) {
-        LunarNameRender.Scope scope = LunarNameRender.begin(player);
+        LunarNameRender.Scope scope = LunarNameRender.begin(player, null);
         try {
             next.call(player, label, matrices, consumers, light);
         } finally {
             LunarNameRender.end(scope);
         }
+        safehealth$finish(scope, player, matrices, consumers, light);
+    }
+
+    // Some clients draw names directly in PlayerEntityRenderer.render.
+    @WrapMethod(method = "method_4215(Lnet/minecraft/class_742;FFLnet/minecraft/class_4587;Lnet/minecraft/class_4597;I)V", require = 0)
+    private void safehealth$player(class_742 player, float yaw, float delta, class_4587 matrices,
+            class_4597 consumers, int light, Operation<Void> next) {
+        LunarNameRender.Scope scope = LunarNameRender.begin(player, matrices.method_23760().method_23761());
+        try {
+            next.call(player, yaw, delta, matrices, consumers, light);
+        } finally {
+            LunarNameRender.end(scope);
+        }
+        safehealth$finish(scope, player, matrices, consumers, light);
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    private void safehealth$finish(LunarNameRender.Scope scope, class_742 player, class_4587 matrices,
+            class_4597 consumers, int light) {
         if (!scope.needsIndicator() || !((Object) this instanceof HealthDraw health)) return;
         class_310 client = class_310.method_1551();
         if (client == null || client.field_1724 == null) return;

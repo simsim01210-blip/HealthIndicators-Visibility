@@ -189,7 +189,7 @@ public class BuildSafeHealth implements Opcodes {
         if (name.equals("assets/healthindicators/lang/en_us.json")) return addModeKeyLabel(bytes);
         if (name.equals("fabric.mod.json")) {
             String old = new String(bytes, StandardCharsets.UTF_8);
-            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.12\"")
+            String next = old.replace("\"version\": \"2.5.7\"", "\"version\": \"2.5.7+visibility.14\"")
                 .replace("\"healthindicators.mixins.json\"", "\"healthindicators.mixins.json\", \"" + EXTRA_MIXINS + "\"")
                 .replace("Displays a health bar above mobs and players", "Displays health above eligible visible players, horses and camels")
                 .replace("\"fabricloader\": \">=0.15.9\"", "\"fabricloader\": \">=0.16.10\"")
@@ -198,7 +198,7 @@ public class BuildSafeHealth implements Opcodes {
                         + target.yaclId() + "\": \">=" + target.yaclVersion().split("\\+")[0] + "\"")
                 .replace("\"MIT\"", "\"LicenseRef-HealthIndicators-Visibility\"")
                 .replace("\"name\": \"Health Indicators\"", "\"name\": \"체력바 모드\"");
-            if (!next.contains(EXTRA_MIXINS) || !next.contains(target.yaclJar()) || !next.contains(target.fabricJar()) || !next.contains("2.5.7+visibility.12"))
+            if (!next.contains(EXTRA_MIXINS) || !next.contains(target.yaclJar()) || !next.contains(target.fabricJar()) || !next.contains("2.5.7+visibility.14"))
                 throw new IllegalArgumentException("Unexpected mod metadata");
             return next.getBytes(StandardCharsets.UTF_8);
         }
@@ -276,7 +276,7 @@ public class BuildSafeHealth implements Opcodes {
                 "META-INF/jars/" + Path.of(args[6]).getFileName());
         String mixins = """
             {"required":false,"minVersion":"0.8","package":"safehealth.mixin","compatibilityLevel":"JAVA_17",
-             "client":["LabelMixin","MountMixin","LunarLabelMixin","LunarGlyphMixin"],"injectors":{"defaultRequire":0}}
+             "client":["LabelMixin","MountMixin","LunarLabelMixin","LunarGlyphMixin","NameFontMixin"],"injectors":{"defaultRequire":0}}
             """;
         try (var input = new ZipFile(args[0]); var out = new ZipOutputStream(Files.newOutputStream(Path.of(args[2])))) {
             for (var entry : Collections.list(input.entries())) {

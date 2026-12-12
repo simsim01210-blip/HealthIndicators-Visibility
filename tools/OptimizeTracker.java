@@ -39,6 +39,17 @@ final class OptimizeTracker {
     }
 
     static void patchConfig(ClassNode config) {
+        // A fresh profile has no legacy toggle file. Keep the initialized defaults.
+        MethodNode load = method(config, "load");
+        LabelNode read = new LabelNode();
+        InsnList guard = new InsnList();
+        guard.add(new MethodInsnNode(INVOKESTATIC, "safehealth/ModeControls", "hasToggleFile", "()Z", false));
+        guard.add(new JumpInsnNode(IFNE, read));
+        guard.add(new InsnNode(RETURN));
+        guard.add(read);
+        guard.add(new FrameNode(F_SAME, 0, null, 0, null));
+        load.instructions.insert(guard);
+
         // Holding the override key used to rewrite the same JSON every client tick.
         skipUnchanged(config, "setOverrideAllFiltersEnabled", "getOverrideAllFiltersEnabled");
         skipUnchanged(config, "setRenderingEnabled", "getRenderingEnabled");

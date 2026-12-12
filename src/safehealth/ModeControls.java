@@ -22,6 +22,10 @@ public final class ModeControls {
 
     private ModeControls() {}
 
+    public static boolean hasToggleFile() {
+        return Files.isRegularFile(FILE.resolveSibling("healthindicators.json"));
+    }
+
     public static boolean isStacked() {
         return stacked;
     }
